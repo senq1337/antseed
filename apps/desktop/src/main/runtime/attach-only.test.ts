@@ -36,7 +36,8 @@ test('isolated profiles and attach-only desktops both disable machine-wide chang
 test('buyer state follows the connect data dir and defaults to ~/.antseed', () => {
   assert.equal(resolveBuyerStateDir({}, '/home/u'), path.join('/home/u', '.antseed'));
   assert.equal(resolveBuyerStateDir({ ANTSEED_DESKTOP_CONNECT_DATA_DIR: '  ' }, '/home/u'), path.join('/home/u', '.antseed'));
-  assert.equal(resolveBuyerStateDir({ ANTSEED_DESKTOP_CONNECT_DATA_DIR: '/tmp/tb/buyer' }, '/home/u'), '/tmp/tb/buyer');
+  // Resolved: on Windows the same path gets the current drive.
+  assert.equal(resolveBuyerStateDir({ ANTSEED_DESKTOP_CONNECT_DATA_DIR: '/tmp/tb/buyer' }, '/home/u'), path.resolve('/tmp/tb/buyer'));
   assert.equal(resolveBuyerStateDir({ ANTSEED_DESKTOP_CONNECT_DATA_DIR: '~/tb/buyer' }, '/home/u'), path.join('/home/u', 'tb/buyer'));
 });
 
@@ -46,8 +47,8 @@ test('attach-only chat data lives under the testbench buyer dir, never ~/.antsee
   Object.assign(process.env, env);
   try {
     const paths = await import(`../chat/paths.js?attach=${Date.now()}`);
-    assert.equal(paths.ANTSEED_HOME_DIR, path.join('/tmp/tb/buyer', 'desktop'));
-    assert.equal(paths.CHAT_DATA_DIR, path.join('/tmp/tb/buyer', 'desktop', 'chat'));
+    assert.equal(paths.ANTSEED_HOME_DIR, path.join(path.resolve('/tmp/tb/buyer'), 'desktop'));
+    assert.equal(paths.CHAT_DATA_DIR, path.join(path.resolve('/tmp/tb/buyer'), 'desktop', 'chat'));
   } finally {
     for (const key of Object.keys(env)) delete process.env[key];
     Object.assign(process.env, saved);

@@ -52,7 +52,8 @@ test('installs the skills for one agent, pointed at the gateway, with a private 
   assert.ok(readFileSync(path.join(skillsDir, 'antseed-videos', 'references', 'requests.md'), 'utf8').includes('http://127.0.0.1:8379'));
   const keyFile = agentSkillsKeyFile(options);
   assert.equal(readFileSync(keyFile, 'utf8').trim(), endpoint.apiKey);
-  assert.equal(statSync(keyFile).mode & 0o777, 0o600);
+  // Windows keeps no POSIX mode bits: there the file is private through the user folder's ACL.
+  if (process.platform !== 'win32') assert.equal(statSync(keyFile).mode & 0o777, 0o600);
   assert.equal(listAgentSkillTargets(options).find((target) => target.id === 'claude-code')?.installed, true);
 });
 
@@ -95,7 +96,7 @@ test('a key that cannot be written puts every swapped copy back', async () => {
   assert.deepEqual(readdirSync(path.join(options.home, '.claude', 'skills')).filter((name) => name.startsWith('.antseed-install-')), []);
 });
 
-test('installing one agent after a failed sync never leaves another agent naming the old gateway with the new key', async () => {
+test('installing one agent after a failed sync never leaves another agent naming the old gateway with the new key', { skip: process.platform === 'win32' && 'Windows ignores folder permission bits' }, async () => {
   const options = fixture();
   await installAgentSkills('claude-code', endpoint, options);
   await installAgentSkills('codex', endpoint, options);

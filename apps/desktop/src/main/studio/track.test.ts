@@ -465,6 +465,7 @@ test('a clip delivered after its images or boundary changed is out of date, and 
 
 test('a delivery stays in the inbox until the track it changed is saved', async (t) => {
   if (process.getuid?.() === 0) { t.skip('root ignores folder permissions'); return; }
+  if (process.platform === 'win32') { t.skip('Windows ignores folder permission bits'); return; }
   const tmp = await mkdtemp(path.join(tmpdir(), 'studio-ingest-save-'));
   t.after(async () => { await chmod(dir, 0o755).catch(() => {}); await rm(tmp, { recursive: true, force: true }); });
   const root = path.join(tmp, 'studio');
@@ -591,6 +592,7 @@ test('a clip asked for in chat and delivered after its start image changed is ou
 
 test('an edit the agent delivers stays in the inbox when the track cannot be saved, and goes in once it can', async (t) => {
   if (process.getuid?.() === 0) { t.skip('root ignores folder permissions'); return; }
+  if (process.platform === 'win32') { t.skip('Windows ignores folder permission bits'); return; }
   const tmp = await mkdtemp(path.join(tmpdir(), 'studio-edit-save-'));
   t.after(async () => { await chmod(dir, 0o755).catch(() => {}); await rm(tmp, { recursive: true, force: true }); });
   const root = path.join(tmp, 'studio');

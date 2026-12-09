@@ -353,7 +353,7 @@ test('writeConfigPatch (droid) taking over leftovers keeps them recognizable whe
     // The restore state is written, then the config can't be: the leftovers
     // (and their selection, and the gateway key) stay on disk.
     await chmod(configPath, 0o444);
-    assert.throws(() => writeConfigPatch(patch, { ...LOCAL_GATEWAY, models: [{ id: 'kimi-k2', label: 'Kimi K2' }] }), /EACCES|permission/i);
+    assert.throws(() => writeConfigPatch(patch, { ...LOCAL_GATEWAY, models: [{ id: 'kimi-k2', label: 'Kimi K2' }] }), /EACCES|EPERM|permission/i);
     await chmod(configPath, 0o600);
     assert.equal(existsSync(`${configPath}.antseed.state.json`), true);
 

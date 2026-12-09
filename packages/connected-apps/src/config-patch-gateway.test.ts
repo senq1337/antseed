@@ -368,7 +368,7 @@ test('goose: a refresh whose config write fails puts the provider back, matching
     const patch: ConfigPatchDef = { format: 'goose', configPath, providerKey: 'openai', baseURL: 'http://localhost:{buyerPort}' };
     writeConfigPatch(patch, REMOTE);
     await chmod(configPath, 0o444);
-    assert.throws(() => writeConfigPatch(patch, { origin: 'https://other.example.com', apiKey: 'antseed_other_key', models: [{ id: 'glm-5' }] }), /EACCES|permission/i);
+    assert.throws(() => writeConfigPatch(patch, { origin: 'https://other.example.com', apiKey: 'antseed_other_key', models: [{ id: 'glm-5' }] }), /EACCES|EPERM|permission/i);
     await chmod(configPath, 0o600);
     const config = parse(await readFile(configPath, 'utf8')) as Record<string, unknown>;
     assert.equal(config['GOOSE_PROVIDER'], 'custom_antseed');
@@ -394,7 +394,7 @@ test('goose: a first connect whose provider file cannot be written leaves goose 
     await chmod(providers, 0o555);
     const patch: ConfigPatchDef = { format: 'goose', configPath, providerKey: 'openai', baseURL: 'http://localhost:{buyerPort}' };
     try {
-      assert.throws(() => writeConfigPatch(patch, REMOTE), /EACCES|permission/i);
+      assert.throws(() => writeConfigPatch(patch, REMOTE), /EACCES|EPERM|permission/i);
     } finally {
       await chmod(providers, 0o755);
     }
@@ -512,7 +512,7 @@ test('goose: a first connect that fails over the user\'s own custom_antseed leav
     const patch: ConfigPatchDef = { format: 'goose', configPath, providerKey: 'openai', baseURL: 'http://localhost:{buyerPort}' };
     await chmod(configPath, 0o444);
     try {
-      assert.throws(() => writeConfigPatch(patch, REMOTE), /EACCES|permission/i);
+      assert.throws(() => writeConfigPatch(patch, REMOTE), /EACCES|EPERM|permission/i);
     } finally {
       await chmod(configPath, 0o600);
     }
@@ -541,7 +541,7 @@ test('goose: a custom_antseed provider the user already had comes back on discon
 
     // A failed config write leaves the user's provider saved, so the retry still restores both.
     await chmod(configPath, 0o444);
-    assert.throws(() => removeConfigPatch(patch), /EACCES|permission/i);
+    assert.throws(() => removeConfigPatch(patch), /EACCES|EPERM|permission/i);
     await chmod(configPath, 0o600);
     assert.equal(removeConfigPatch(patch), true);
     assert.equal(await readFile(providerPath, 'utf8'), mine);
@@ -741,7 +741,7 @@ test('claude-code: a refresh whose ownership record or config write fails is sti
       await writeFile(configPath, JSON.stringify(original), 'utf8');
       writeConfigPatch(patch, LOCAL);
       await chmod(failing, 0o444);
-      assert.throws(() => writeConfigPatch(patch, moved), /EACCES|permission/i);
+      assert.throws(() => writeConfigPatch(patch, moved), /EACCES|EPERM|permission/i);
       await chmod(failing, 0o600);
       removeConfigPatch(patch);
       assert.deepEqual(await readJson(configPath), original, `restored after ${path.basename(failing)} failed`);
@@ -758,7 +758,7 @@ test('claude-code: several failed refreshes in a row still leave the settings on
     writeConfigPatch(patch, { origin: 'https://a.example.com', apiKey: 'antseed_key_a', models: [{ id: 'model-a' }] });
     await chmod(configPath, 0o444);
     for (const name of ['b', 'c']) {
-      assert.throws(() => writeConfigPatch(patch, { origin: `https://${name}.example.com`, apiKey: `antseed_key_${name}`, models: [{ id: `model-${name}` }] }), /EACCES|permission/i);
+      assert.throws(() => writeConfigPatch(patch, { origin: `https://${name}.example.com`, apiKey: `antseed_key_${name}`, models: [{ id: `model-${name}` }] }), /EACCES|EPERM|permission/i);
     }
     await chmod(configPath, 0o600);
     removeConfigPatch(patch);
@@ -822,7 +822,7 @@ test('droid: a refresh to new models whose config write fails still leaves the o
     await writeFile(droid, JSON.stringify({ customModels: [mine], sessionDefaultSettings: { model: 'custom:mine' } }));
     writeConfigPatch(patch, LOCAL);
     await chmod(droid, 0o444);
-    assert.throws(() => writeConfigPatch(patch, { ...LOCAL, models: [{ id: 'brand-new' }] }), /EACCES|permission/i);
+    assert.throws(() => writeConfigPatch(patch, { ...LOCAL, models: [{ id: 'brand-new' }] }), /EACCES|EPERM|permission/i);
     await chmod(droid, 0o600);
     removeConfigPatch(patch);
     const config = await readJson(droid);
@@ -1031,7 +1031,7 @@ test('disconnecting gives the user their own model selection back', async () => 
       await writeFile(filePath, seed);
       writeConfigPatch(patch, LOCAL);
       await chmod(filePath, 0o444);
-      assert.throws(() => removeConfigPatch(patch), /EACCES|permission/i, `${patch.format} write fails`);
+      assert.throws(() => removeConfigPatch(patch), /EACCES|EPERM|permission/i, `${patch.format} write fails`);
       assert.ok(existsSync(`${filePath}.antseed.selection.json`), `${patch.format} keeps its selection`);
       await chmod(filePath, 0o600);
       removeConfigPatch(patch);
@@ -1408,7 +1408,7 @@ test('goose: a legacy migration whose provider file cannot be written keeps the 
     await chmod(providers, 0o555);
     const patch: ConfigPatchDef = { format: 'goose', configPath, providerKey: 'openai', baseURL: 'http://localhost:{buyerPort}' };
     try {
-      assert.throws(() => writeConfigPatch(patch, REMOTE), /EACCES|permission/i);
+      assert.throws(() => writeConfigPatch(patch, REMOTE), /EACCES|EPERM|permission/i);
     } finally {
       await chmod(providers, 0o755);
     }
@@ -1456,7 +1456,7 @@ test('goose: a disconnect whose config write fails keeps the provider the config
     writeConfigPatch(patch, REMOTE);
     await chmod(configPath, 0o444);
     try {
-      assert.throws(() => removeConfigPatch(patch), /EACCES|permission/i);
+      assert.throws(() => removeConfigPatch(patch), /EACCES|EPERM|permission/i);
     } finally {
       await chmod(configPath, 0o600);
     }
@@ -1538,7 +1538,7 @@ test('wsl: the strict targets save throws when the file cannot be written', { sk
     await chmod(locked, 0o555);
     try {
       const row = { tool: 'codex', distro: 'Ubuntu', configPath: '\\\\wsl.localhost\\Ubuntu\\c.toml', host: 'h', needsRelay: true } as never;
-      assert.throws(() => writeWslTargetsForTool(path.join(locked, 'wsl-targets.json'), 'codex', [row]), /EACCES|permission/i);
+      assert.throws(() => writeWslTargetsForTool(path.join(locked, 'wsl-targets.json'), 'codex', [row]), /EACCES|EPERM|permission/i);
     } finally {
       await chmod(locked, 0o755);
     }

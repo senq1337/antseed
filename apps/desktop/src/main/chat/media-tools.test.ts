@@ -106,7 +106,8 @@ test('resolveBundledChatSkillPaths returns the bundled image, video, decision an
 
 test('the installed app ships every bundled chat skill', async () => {
   // Without the copy, resolveBundledChatSkillPaths drops the skill silently in an installed app.
-  const config = await readFile(path.join(WORKSPACE_APPS_DIR, 'desktop', 'electron-builder.yml'), 'utf8');
+  // A Windows checkout may have CRLF line ends.
+  const config = (await readFile(path.join(WORKSPACE_APPS_DIR, 'desktop', 'electron-builder.yml'), 'utf8')).replace(/\r\n/g, '\n');
   for (const name of BUNDLED_CHAT_SKILL_NAMES) {
     assert.match(config, new RegExp(`- from: \\.\\./\\.\\./skills/${name}\\n\\s+to: skills/${name}\\n`), `${name} is not in extraResources`);
   }

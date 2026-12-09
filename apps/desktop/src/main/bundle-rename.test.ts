@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { legacyBundleMove, moveLegacyBundle } from './bundle-rename.js';
 
-test('moves a pre-rename bundle to Antseed Desktop.app', () => {
+test('moves a pre-rename bundle to Antseed Desktop.app', { skip: process.platform === 'win32' && 'macOS bundle paths' }, () => {
   assert.deepEqual(legacyBundleMove('/Applications/AntSeed VPR.app/Contents/MacOS/AntSeed VPR', () => false), {
     from: '/Applications/AntSeed VPR.app',
     to: '/Applications/Antseed Desktop.app',
